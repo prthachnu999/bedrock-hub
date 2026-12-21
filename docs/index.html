@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bedrock Hub — โปรแกรมจัดการ Minecraft for Windows</title>
+  <meta name="description" content="โปรแกรมจัดการ Addon, Resource Pack, World, สกิน 3D และดาวน์โหลดส่วนเสริมครบวงจรสำหรับ Minecraft for Windows (Bedrock Edition) โหลดติดตั้งใช้ได้เลย" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314181b'/%3E%3Cpath d='M16 5L26 10.5V21.5L16 27L6 21.5V10.5L16 5Z' fill='none' stroke='%232ecc71' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M6 10.5L16 16L26 10.5M16 16V27' stroke='%232ecc71' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0c1013;
+      --bg-card: #141a1f;
+      --bg-card-hover: #192128;
+      --border: #232d36;
+      --text: #eef3f7;
+      --muted: #93a3b1;
+      --accent: #2ecc71;
+      --accent-dark: #25a85d;
+      --accent-soft: rgba(46, 204, 113, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.1);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --warn-text: #fcd34d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 450px at 50% -10%, rgba(46, 204, 113, 0.16), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      background: rgba(12, 16, 19, 0.82);
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #14181b;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(46, 204, 113, 0.35);
+      color: #6ee7a8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      max-width: 660px;
+      margin: 0 auto 32px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #07150d;
+      box-shadow: 0 8px 28px rgba(46, 204, 113, 0.28);
+    }
+
+    .btn-primary:hover { background: #38db7e; }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: #364552;
+    }
+
+    .meta-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .meta-line strong { color: var(--text); }
+
+    .notice {
+      max-width: 760px;
+      margin: 28px auto 0;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .notice strong { color: #fde68a; }
+
+    section {
+      padding: 40px 0;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(46, 204, 113, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      font-size: 1.2rem;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .step {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #07150d;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .step h4 { margin-bottom: 4px; }
+    .step p { color: var(--muted); font-size: 0.9rem; }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 28px 0 42px;
+      margin-top: 36px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer a { color: var(--accent); }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <span>Bedrock Hub</span>
+      </div>
+      <div class="nav-links">
+        <a href="#features">ฟีเจอร์</a>
+        <a href="#changelog">อัปเดต v1.1.0</a>
+        <a href="#install">วิธีติดตั้ง</a>
+        <a href="https://github.com/prthachnu999/bedrock-hub/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge" id="versionBadge">เวอร์ชันล่าสุด v1.1.0 (Free Edition) • Windows 10 / 11 (64-bit)</div>
+      <h1>จัดการ <span>Minecraft for Windows</span><br />ครบจบในโปรแกรมเดียว</h1>
+      <p>
+        ติดตั้ง Addon, Resource Pack, World, ดูแผนที่โลก, แต่งสกิน 3D และสำรองเซฟอัตโนมัติ
+        กดโหลดไฟล์ติดตั้งแล้วใช้งานได้ทันที <strong>ไม่ต้องลง Node.js เพิ่ม</strong>
+      </p>
+
+      <div class="cta-group">
+        <a id="btnDownloadSetup" class="btn btn-primary" href="https://github.com/prthachnu999/bedrock-hub/releases/latest">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="setupBtnLabel">ดาวน์โหลดตัวติดตั้ง (.exe)</span>
+        </a>
+        <a id="btnDownloadZip" class="btn btn-secondary" href="https://github.com/prthachnu999/bedrock-hub/releases/latest">
+          <span>แบบพกพา Portable (.zip)</span>
+        </a>
+      </div>
+
+      <div class="meta-line" id="releaseMeta">
+        รองรับ Windows 10 / 11 (64-bit) • ไม่ต้องใช้สิทธิ์ Admin • ใช้งานฟรีครบทุกฟีเจอร์
+      </div>
+
+      <div class="notice">
+        <strong>คำแนะนำตอนเปิดครั้งแรก:</strong> หาก Windows SmartScreen ขึ้นหน้าจอสีฟ้าว่า <em>"Windows protected your PC"</em>
+        (เนื่องจากเป็นโปรแกรมแจกฟรีที่ไม่ได้ซื้อใบรับรอง Code Signing) ให้กด <strong>More info</strong> แล้วกด <strong>Run anyway</strong> เพื่อติดตั้งตามปกติ
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">ทำอะไรได้บ้างใน Bedrock Hub?</h2>
+      <p class="section-sub">ออกแบบมาสำหรับผู้เล่น Minecraft Bedrock บน Windows โดยเฉพาะ</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">📦</div>
+          <h3>ติดตั้งแพ็กอัตโนมัติ (ลากวาง &amp; Downloads)</h3>
+          <p>ลากไฟล์ <code>.mcpack</code>, <code>.mcaddon</code>, <code>.mcworld</code>, <code>.zip</code> มาวาง หรือให้ระบบเฝ้าดูโฟลเดอร์ Downloads ติดตั้งลงเกมให้อัตโนมัติ</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌍</div>
+          <h3>จัดการแพ็กรายโลก &amp; แผนที่โลก</h3>
+          <p>เปิด/ปิด Addon และ Resource Pack แยกแต่ละโลก พร้อมดูแผนที่โลก ปักหมุด Waypoint และสำรองเซฟอัตโนมัติก่อนแก้ไข</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧍</div>
+          <h3>สกิน &amp; แต่งตัวแบบ 3D</h3>
+          <p>พรีวิวสกินแบบ 3 มิติ หมุนดูได้รอบทิศทาง พร้อมจัดการคลังสกินในเครื่อง</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌐</div>
+          <h3>ดาวน์โหลดออนไลน์ &amp; แพ็กภาษาไทย</h3>
+          <p>ค้นหาและติดตั้งส่วนเสริมจาก GitHub, CurseForge หรือวางลิงก์ตรง รวมถึงรองรับแพ็กภาษาไทย</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🖥️</div>
+          <h3>จัดการเซิร์ฟเวอร์ออนไลน์</h3>
+          <p>เพิ่มรายชื่อเซิร์ฟเวอร์ เช็กสถานะออนไลน์/ปิง และกดเชื่อมต่อเข้าเกมได้ทันที</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💾</div>
+          <h3>Global Packs &amp; ระบบแบ็คอัพ</h3>
+          <p>จัดลำดับ Global Resource Packs และสำรอง/กู้คืนโลกและชุดแพ็กได้อย่างปลอดภัย</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2 class="section-title">รายละเอียดเวอร์ชัน v1.1.0 (อัปเดตล่าสุด)</h2>
+      <p class="section-sub">สรุปสิ่งที่ปรับปรุงและเพิ่มเข้ามาในเวอร์ชันนี้</p>
+
+      <div class="card" style="max-width:860px;margin:0 auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <strong style="font-size:1.1rem;color:#6ee7a8;">Bedrock Hub v1.1.0 — Free Edition</strong>
+          <span style="font-size:0.85rem;color:var(--muted);">Windows 10 / 11 (64-bit)</span>
+        </div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;color:#dce7f0;font-size:0.94rem;">
+          <li>✅ <strong>ติดตั้งใช้งานได้ทันที ไม่ต้องลง Node.js:</strong> แนบตัวรัน Node.js แบบพกพาไว้ในตัวติดตั้ง พร้อมไอคอน Desktop และ Start Menu</li>
+          <li>✅ <strong>ปลดล็อกฟรีครบทุกฟีเจอร์:</strong> ติดตั้งแพ็กอัตโนมัติ, จัดการแพ็กรายโลก, แผนที่โลก 2D/3D + Waypoint, สกิน 3D, เซิร์ฟเวอร์, แบ็คอัพ และดาวน์โหลดออนไลน์</li>
+          <li>✅ <strong>ติดตั้งแบบไม่ต้องใช้สิทธิ์ Admin:</strong> ติดตั้งในโปรไฟล์ผู้ใช้โดยตรง ทำให้บันทึกการตั้งค่าและสำรองโลกได้ไม่ติดสิทธิ์ Windows</li>
+          <li>✅ <strong>ปิดเซิร์ฟเวอร์อัตโนมัติตอนอัปเดต/ถอนการติดตั้ง:</strong> เพิ่มระบบ Graceful Shutdown ลดปัญหาไฟล์ค้างเวลาอัปเกรดเวอร์ชันใหม่</li>
+          <li>✅ <strong>ปรับขนาดไฟล์ให้เล็กลงและปลอดภัยขึ้น:</strong> คอมไพล์โค้ดเป็นไบนารี V8 Bytecode และตัดไฟล์ที่ไม่จำเป็นออก (ตัวติดตั้งเหลือเพียง ~28.8 MB)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="section-title">ติดตั้งง่ายใน 3 ขั้นตอน</h2>
+      <p class="section-sub">ไม่ต้องลงโปรแกรมเสริม ไม่ต้องตั้งค่าอะไรให้ยุ่งยาก</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>ดาวน์โหลดไฟล์ .exe</h4>
+          <p>กดปุ่ม "ดาวน์โหลดตัวติดตั้ง (.exe)" ด้านบนเพื่อโหลดตัวติดตั้งล่าสุด</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>กดติดตั้ง Next → Finish</h4>
+          <p>ดับเบิลคลิกไฟล์ที่โหลดมา ติดตั้งลงเครื่องได้ทันทีโดยไม่ต้องใช้สิทธิ์ Admin</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>เปิดใช้งานได้เลย</h4>
+          <p>เปิดจากไอคอน Bedrock Hub บนหน้าจอ Desktop ระบบจะตรวจหาโฟลเดอร์ Minecraft ให้อัตโนมัติ</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        Bedrock Hub •
+        <a href="https://github.com/prthachnu999/bedrock-hub/releases" target="_blank" rel="noopener">All Releases</a>
+        • <a href="https://github.com/prthachnu999/bedrock-hub/issues" target="_blank" rel="noopener">แจ้งปัญหา / ติดต่อผู้พัฒนา</a>
+      </p>
+      <p style="margin-top:6px;font-size:0.8rem;opacity:0.75;">
+        Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (async function loadLatestRelease() {
+      const repo = 'prthachnu999/bedrock-hub';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+          headers: { Accept: 'application/vnd.github+json' }
+        });
+        if (!res.ok) return;
+        const rel = await res.json();
+        const tag = rel.tag_name || 'v1.0.0';
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const setupAsset = assets.find((a) => /\.exe$/i.test(a.name));
+        const zipAsset = assets.find((a) => /\.zip$/i.test(a.name));
+
+        const badge = document.getElementById('versionBadge');
+        if (badge) badge.textContent = `เวอร์ชันล่าสุด ${tag} • Windows 10 / 11 (64-bit)`;
+
+        if (setupAsset) {
+          const btn = document.getElementById('btnDownloadSetup');
+          const lbl = document.getElementById('setupBtnLabel');
+          const sizeMB = (setupAsset.size / (1024 * 1024)).toFixed(1);
+          btn.href = setupAsset.browser_download_url;
+          lbl.textContent = `ดาวน์โหลดตัวติดตั้ง ${tag} (${sizeMB} MB)`;
+        }
+        if (zipAsset) {
+          const zBtn = document.getElementById('btnDownloadZip');
+          const sizeMB = (zipAsset.size / (1024 * 1024)).toFixed(1);
+          zBtn.href = zipAsset.browser_download_url;
+          zBtn.querySelector('span').textContent = `แบบพกพา Portable (.zip • ${sizeMB} MB)`;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
